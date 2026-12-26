@@ -18,9 +18,48 @@ The Lab is divided in different tasks, which can be further divided in multiple 
 ## Task 1: Get Familiar with SQL Statements
 
 The first task is made to gain confidence with SQL commands using the lab database.
+
 After loading the given database, the actual task requires to print all the information of the employee Alice.
+
 Solution:
-Using:
+
 `SELECT * FROM credential WHERE Name='Alice';`
-all the profile information of Alice are printed:
-![Task 1 solution](imgs/database_content.png)
+
+Using this command, all profile information of Alice are printed:
+
+![Task 1 solution](imgs/alice_information.png)
+
+## Task 2: SQL Injection Attack on SELECT Statement
+
+In this task there is the actual SQL injection attack, through malicious SQL statements, an attacker can steal information or modify the database.
+
+For the task it is used the login page from [www.seed-server.com](http://www.seed-server.com/):
+
+![Login page](imgs/login_page.png)
+
+By looking at the image, it is clear that authentication is performed by using Username & Password of the employees.
+
+The authentication uses `unsafe_home.php` PHP code, the lab presents the following snippet of code that shows how users are authenticated:
+
+![Authentication snippet 1](imgs/snippet1.png)
+![Authentication snippet 2](imgs/snippet2.png)
+
+It selects employee information from the `credential` table, using `input_name` and `Hashed_pwd`, which are respectively the string typed in the `USERNAME` field, and the hash (with `sha1`) of the string typed in the `PASSWORD` field.
+
+The authentication fails if there is no match between the two values and the records in the database.
+
+### Task 2.1: SQL Injection Attack from webpage. 
+
+### Task 2.2: SQL Injection Attack from command line. 
+
+### Task 2.3: Append a new SQL statement.
+
+## Task 3: SQLInjection Attack on UPDATE Statement
+
+### Task 3.1: Modify your own salary.
+
+### Task 3.2: Modify other people’ salary. 
+
+### Task 3.3: Modify other people’ password.
+
+## Task 4: Countermeasure — Prepared Statement
