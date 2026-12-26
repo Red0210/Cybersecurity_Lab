@@ -68,10 +68,10 @@ The goal of this task is the same of the previous task, but without using the we
 
 Following the guide, the choice was to use command line tool `curl`, which can send HTTP requests; the HTTP request example provided a useful blueprint for the solution, the example is:
 
-`$ curl ’www.seed-server.com/unsafe_home.php?username=alice&Password=11’`
+`$ curl 'www.seed-server.com/unsafe_home.php?username=alice&Password=11'`
 
 Were used also the other information given by the guide:
-*  Put the URL and the parameters between a pair of single quotes to include multiple parameters in an HTTP request
+*  Put the URL and the parameters between a pair of quotes to include multiple parameters in an HTTP request
 *  Encode special characters properly:
    * single quote: `%27`
    * white space: `%20`
@@ -93,7 +93,7 @@ The already known uneffective command is: `admin'; DROP TABLE credential; -- `, 
 
 ![Solution task 2.3](imgs/result_task_2.3.png)
 
-In the error message it can also be seen a password hash, that is the hash of the empty space, since the field PASSWORD in the login page was left empty.
+In the error message it can also be seen a password hash, that is the hash of the empty space (truncated of the last two values), since the field PASSWORD in the login page was left empty.
 
 ![Hash of empty space](imgs/emptyHash.png)
 
