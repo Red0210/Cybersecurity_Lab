@@ -21,7 +21,7 @@ The first task is made to gain confidence with SQL commands using the lab databa
 
 After loading the given database, the actual task requires to print all the information of the employee Alice.
 
-Solution:
+<ins>Solution:</ins> 
 
 `SELECT * FROM credential WHERE Name='Alice';`
 
@@ -54,7 +54,9 @@ The task is to log into the web application as the administrator from the login 
 
 The username is known, `admin`, but the password is unknown.
 
-Solution: Username: `admin' -- ` Password: ` `
+<ins>Solution:</ins>
+
+Username: `admin' -- ` Password: ` `
 
 To bypass the authentication mechanism without knowing the administrator's password, the payload `admin' -- ` was entered in the username field, leaving the password field empty. The single quote (') prematurely terminates the username string inside the SQL query, while the double hyphen followed by a space (`-- `) comments out the remainder of the query. As a result, the application executes a modified query that ignores the password verification (`and Password='$hashed_pwd'`) and grants access as the `admin` user.
 
@@ -74,7 +76,9 @@ Were used also the other information given by the guide:
    * single quote: `%27`
    * white space: `%20`
 
-Solution: `$ curl.exe "http://www.seed-server.com/unsafe_home.php?username=admin%27%20--%20&Password="`
+<ins>Solution:</ins>
+
+`$ curl.exe "http://www.seed-server.com/unsafe_home.php?username=admin%27%20--%20&Password="`
 
 The command leverages the solution found in the previous task, encoding special characters as instructed. 
 
@@ -107,10 +111,137 @@ It would have worked if the query would have used the `mysqli::multi_query()` fu
 
 ## Task 3: SQLInjection Attack on UPDATE Statement
 
+In this part of the lab, the focus is about vulnerabilities regarding `UPDATE` statements, it is highlighted how the damage can be severe, since the attackers can modify the database.
+
+To do so the Edit Profile page is exploited; this page is available after the login, and the SQL `UPDATE` query is given in the guide:
+
+![Update Query](imgs/updateQuery.png)
+
+In addition, the guide informs that salaries are stored in a column called `salary`.
+
+
 ### Task 3.1: Modify your own salary.
+
+As shown in the Edit Profile page, employees can only update
+their nicknames, emails, addresses, phone numbers, and passwords; changing salaries is not possible.
+
+The task is to increase the salary by exploiting the SQL injection vulnerability in the
+Edit-Profile page.
+
+<ins>Solution:</ins>
+
+`evilAlice', salary=100001 WHERE name='Alice';-- `
+
+The payload, through the profile edit page, was injected into the `NickName` input field. Because the backend concatenates user input directly into an `UPDATE` statement, the single quote (`'`) prematurely closes the nickname string, allowing an extra assignment (`, salary=100001`) to be appended to the `SET` clause. The `WHERE name='Alice'`; clause ensures that only Alice's record is updated and terminates the statement, while the trailing `-- ` (double hyphen followed by a space) comments out the remainder of the original SQL query to prevent syntax errors.
+
+Note: `evilAlice` is not necessary in order of the attack to work.
+
+![Task 3.1 attack](imgs/task_3.1_editPage.png)
+![Task 3.1 result](imgs/task_3.1.png)
+
 
 ### Task 3.2: Modify other people’ salary. 
 
+To modify the salary of a different employee than the one used for the attack, the payload is very similar:
+
+<ins>Solution:</ins>
+
+`', salary=1 WHERE name='Boby';-- `
+
+
+![Task 3.2 result](imgs/task_3.2.png)
+
 ### Task 3.3: Modify other people’ password.
 
+The last task requires to change the password of the profile modified in the previous task, in order to being able to log in that account.
+
+The information given is that the database stores the hash value of passwords instead of the plaintext password string.
+
+<ins>Solution:</ins>
+
+`', Password=sha1('ihateboby') WHERE name='Boby'; -- `
+
+Using the same logic of the previous tasks, instead of using `salary`, it is used the column `Password`, and the assigned value is the hash (using SHA1, as specifiee in the lab) of the chosen new password.
+
 ## Task 4: Countermeasure — Prepared Statement
+
+As seen in the tasks, the problem of SQL injection vulnerability is the failure to separate code from data. The difference is lost when the SQL statement is sent to the database, and to solve this problem there is the possibility to use <ins>prepared statements</ins>.
+
+When the SQL server receives a query, it goes through the following phases:
+1. Parsing and Normalization: checks syntax and semantics.
+2. Compilation: converts SQL keywords into a machine-readable format.
+3. Optimization: chooses and caches the best execution plan.
+4. Execution: runs the compiled query.
+
+Prepared statements come into play between compilation and execution. The query is pre-compiled once with empty placeholders for data; user input is then inserted directly into these placeholders and sent to the execution engine without being compiled. Because of this, any malicious SQL code inside the input is treated simply as data, neutralizing SQL injection attacks.
+
+The guide shows how to use prepared statement to rewrite the code that is vulnerable to SQL
+injection attacks:
+
+1. Vulnerable code
+
+![Vulnerable code](imgs/ps_ex1.png)
+
+2. Safe code
+
+![Safe code](imgs/ps_ex2.png)
+
+Prepared statements split the process into two steps:
+* Prepare: Only the SQL code structure is sent to the database, using question marks (`?`) as placeholders for the data.
+* Bind: The actual values are sent separately using `bind_param()` and bound strictly as data. In the first argument `"is"`, "`i`" specifies an integer (`$id`) and "`s`" specifies a string (`$pwd`).
+
+### Task
+
+The goal is to modify the SQL query in `unsafe.php`, that is vulnerable, using the prepared statement, in order for the program to be safe from SQLi attacks.
+
+To check the validity of the solution, is assumed (as the guide instructs) to have as statement:
+
+`SELECT * from credential
+WHERE name=’$name’ and password=’$pwd’;`
+
+and injection string:
+
+`' or 1=1;#`
+
+<ins>Solution:</ins>
+
+The first step was to open the terminal inside the www-10.9.0.5 container, then using `cat unsafe.php`, the code was firstly inspected to assess the PHP script:
+
+![unsafe.php assessment 1](imgs/task_4_before1.png)
+![unsafe.php assessment 2](imgs/task_4_before2.png)
+
+The vulnerable query is the one after the comment:
+
+`// do the query`
+
+After using the command `nano unsafe.php` the query was changed from vulnerable:
+
+![Vulnerable query](imgs/task_4_before_edit.png)
+
+To safe, using prepared statement:
+
+![Safe query](imgs/task_4_after_edit.png)
+
+Then to test the new version of `unsafe.php` was tested on [http://www.seed-server.com/defense/](http://www.seed-server.com/defense/). The SQLi was tried not only with the payload `' or 1=1;#`, but also with the one used in the previous tasks `alice' -- `:
+
+Unsuccessful SQLi:
+
+![Test 1](imgs/task_4.0.png)
+![Test 2](imgs/task_4.1.png)
+![Test 3](imgs/task_4.2.png)
+
+Legitimate:
+
+![Test 4](imgs/task_4.3.png)
+![Test 5](imgs/task_4.4.png)
+
+
+As shown in the screenshots, attempting an SQL injection with the payload `' or 1=1;#` `alice' -- ` returns no data from the database, because the prepared statement treats the entire input strictly as plain text rather than executable SQL code. Conversely, providing valid credentials (`alice` with the correct password `seedalice`) still successfully retrieves the employee's record, confirming that the vulnerability has been mitigated without breaking normal functionality.
+
+## Results
+
+All the tasks of the lab have been completed, the instruction of the Lab were clear and with the information and the examples given (primarily the examples), there hasn't been any particular issues.
+
+This activity clearly showed the danger of SQL injections, not only for the results obtained through these attacks but also for the simplicity of the payloads used to perform SQLi.
+
+The presence of the task 4 was particularly interesting for the possibility to actually secure version of the attacked database, having also a focus on the defence perspective, and not only showcasing the vulnerability from an attacker perspective.
