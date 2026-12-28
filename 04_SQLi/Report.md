@@ -139,6 +139,9 @@ The payload, through the profile edit page, was injected into the `NickName` inp
 Note: `evilAlice` is not necessary in order of the attack to work.
 
 ![Task 3.1 attack](imgs/task_3.1_editPage.png)
+
+&nbsp;
+
 ![Task 3.1 result](imgs/task_3.1.png)
 
 
@@ -210,6 +213,9 @@ and injection string:
 The first step was to open the terminal inside the www-10.9.0.5 container, then using `cat unsafe.php`, the code was firstly inspected to assess the PHP script:
 
 ![unsafe.php assessment 1](imgs/task_4_before1.png)
+
+&nbsp;
+
 ![unsafe.php assessment 2](imgs/task_4_before2.png)
 
 The vulnerable query is the one after the comment:
@@ -229,12 +235,23 @@ Then to test the new version of `unsafe.php` was tested on [http://www.seed-serv
 Unsuccessful SQLi:
 
 ![Test 1](imgs/task_4.0.png)
+
+&nbsp;
+
 ![Test 2](imgs/task_4.1.png)
+
+&nbsp;
+
 ![Test 3](imgs/task_4.2.png)
+
+&nbsp;
 
 Legitimate:
 
 ![Test 4](imgs/task_4.3.png)
+
+&nbsp;
+
 ![Test 5](imgs/task_4.4.png)
 
 
@@ -256,11 +273,85 @@ This section reports the performed SQLi challenges available on OWASP Juice Shop
 
 #### Task: <ins>Exfiltrate the entire DB schema definition via SQL Injection.</ins>
 
-In order to perform this task, a vulnerability had to be found, to do so, the HTTP History on Burp was used to check the packets during a normal usage,
-the vulnerability was located in the search functionality: the application passes the input to the q parameter in the REST API endpoint:
+In order to perform this task, a vulnerability had to be found, to do so, the HTTP History on Burp was used to check the HTTP requests during a normal usage,
+the vulnerability was located in the search functionality: the application passes the input to the `q` parameter in the REST API endpoint:
 
 ![OWASP challenge 1-1](imgs/Juice1_01.png)
+
+&nbsp;
+
+![OWASP challenge 1-2](imgs/Juice1_02.png)
+
+&nbsp;
+
+Normally, the page for searching for something would be: `http://localhost:3000/#/products/search?q=berry`, but this query works, client-side, and filters all the data obtained with the request above, without communicating with the server. 
+
+In order to send the request to the server, the URL is: `http://localhost:3000/rest/products/search?q=berry`, so there is an actual request, and the server returns JSON data:
+
+![OWASP challenge 1-3](imgs/Juice1_03.png)
+
+&nbsp;
+
+![OWASP challenge 1-4](imgs/Juice1_04.png)
+
+&nbsp;
+
+Obtaining this result on the browser:
+
+![OWASP challenge 1-5](imgs/Juice1_05.png)
+
+&nbsp;
+
+The next step was to understand what DBMS is used for OWASP Juice Shop, by provoking an error in the login page:
+
+![OWASP challenge 1-6](imgs/Juice1_06.png)
+
+&nbsp;
+
+The following packet was analyzed on the HTTP History on Burp:
+
+![OWASP challenge 1-7](imgs/Juice1_07.png)
+
+&nbsp;
+
+Discovering that SQLite was used.
+
+In order to complete the challenge, the number of columns returned by the original SQL query had to be found, by looking at the JSON data it was visible that there were 10 fields.
+Since products data are expected, the `UNION` operator is used, in order to obtain the data from another table, `'))` is used to close the open string literal and parentheses of the original backend query,​ permitting the attacker to break out of the intended search logic, since the original product query returns 10 columns, a matching number of placeholder values are used to respect this value.
+
+To confirm that 10 is the number of columns, a query that uses 10 placeholder values is firstly used: `localhost:3000/rest/products/search?q=')) UNION SELECT 1, 2, 3, 4, 5, 6, 7, 8, 9, 10--`
+
+![OWASP challenge 1-8](imgs/Juice1_10.png)
+
+&nbsp;
+
+After confirming the number of columns, the last value was replaced with `sql` and adding `FROM sqlite_schema`, that is SQLite's built-in catalog table that stores the schema definitions (tables, indexes, views, and triggers—excluding itself) for a database.
+
+The resulting URL is: `localhost:3000/rest/products/search?q=')) UNION SELECT 1, 2, 3, 4, 5, 6, 7, 8, 9, sql FROM sqlite_schema--`
+
+![OWASP challenge 1-9](imgs/Juice1_11.png)
+
+&nbsp;
+
+Completing the challenge.
 
 ### User Credentials
 
 #### Task: <ins>Retrieve a list of all user credentials via SQL Injection.</ins>
+
+To complete this challenge, it was useful to search in the results, obtained from the previous challenge, for a table regarding the users; such table, `Users`, was found:
+
+![OWASP challenge 2-1](imgs/Juice2_01.png)
+
+&nbsp;
+
+Obtaining all information needed to complete the challenge: a similar payload was used: `localhost:3000/rest/products/search?q=')) UNION SELECT 1, 2, 3, 4, 5, 6, 7, 8, email, password FROM Users--`
+
+retreiving all user credentials:
+
+![OWASP challenge 2-1](imgs/Juice2_02.png)
+
+&nbsp;
+
+Completing the challenge.
+
