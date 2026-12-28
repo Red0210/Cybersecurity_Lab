@@ -359,7 +359,7 @@ Completing the challenge.
 
 Both challenges were completed.
 
-These two challenges provided clear examples of In-band SQL injection, specifically Union-based attacks.
+These two challenges provided a clear example of In-band SQL injection, specifically a  Union-based attack.
 
 The different steps of the attack were clearly separated: finding the vulnerability, discovering which DBMS was in use, determining how many columns were returned by the original query and creating the actual payload.
 
