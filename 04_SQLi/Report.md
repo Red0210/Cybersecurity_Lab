@@ -1,4 +1,6 @@
-# Web SQL Injection Lab
+# Report SQL Injection
+
+## Web SQL Injection Lab (seedlab)
 SQL Injection (SQLi) is a code injection technique and common weakness in web applications, it exploits vulnerabilities in the interface between web applications and database servers.
 SQLi happens whenever untrusted user input is taken in by a program and directly incorporated into a dynamically generated SQL query that gets executed.
 
@@ -15,7 +17,7 @@ The structure of the database before the attack is the following:
 
 The Lab is divided in different tasks, which can be further divided in multiple steps.
 
-## Task 1: Get Familiar with SQL Statements
+### Task 1: Get Familiar with SQL Statements
 
 The first task is made to gain confidence with SQL commands using the lab database.
 
@@ -29,7 +31,7 @@ Using this command, all profile information of Alice are printed:
 
 ![Task 1 solution](imgs/alice_information.png)
 
-## Task 2: SQL Injection Attack on SELECT Statement
+### Task 2: SQL Injection Attack on SELECT Statement
 
 In this task there is the actual SQL injection attack, through malicious SQL statements, an attacker can steal information or modify the database.
 
@@ -48,7 +50,7 @@ It selects employee information from the `credential` table, using `input_uname`
 
 The authentication fails if there is no match between the two values and the records in the database.
 
-### Task 2.1: SQL Injection Attack from webpage. 
+#### Task 2.1: SQL Injection Attack from webpage. 
 
 The task is to log into the web application as the administrator from the login page, to see the information of all the employees.
 
@@ -62,7 +64,7 @@ To bypass the authentication mechanism without knowing the administrator's passw
 
 ![Solution task 2.1](imgs/task_2.1.png)
 
-### Task 2.2: SQL Injection Attack from command line. 
+#### Task 2.2: SQL Injection Attack from command line. 
 
 The goal of this task is the same of the previous task, but without using the webpage.
 
@@ -85,7 +87,7 @@ The command leverages the solution found in the previous task, encoding special 
 ![Command task 2.2](imgs/command_task_2.2.png)
 ![Solution task 2.2](imgs/result_task_2.2.png)
 
-### Task 2.3: Append a new SQL statement.
+#### Task 2.3: Append a new SQL statement.
 
 The task is to use the SQL injection attack to turn one SQL statement into two, with the second one being the update or delete statement. It is said in advance that there is a countermeasure that prevents running two SQL statements in this attack.
 
@@ -109,7 +111,7 @@ It would have worked if the query would have used the `mysqli::multi_query()` fu
 ![Countermeasure](imgs/countermeasure.png)
 
 
-## Task 3: SQLInjection Attack on UPDATE Statement
+### Task 3: SQLInjection Attack on UPDATE Statement
 
 In this part of the lab, the focus is about vulnerabilities regarding `UPDATE` statements, it is highlighted how the damage can be severe, since the attackers can modify the database.
 
@@ -120,7 +122,7 @@ To do so the Edit Profile page is exploited; this page is available after the lo
 In addition, the guide informs that salaries are stored in a column called `salary`.
 
 
-### Task 3.1: Modify your own salary.
+#### Task 3.1: Modify your own salary.
 
 As shown in the Edit Profile page, employees can only update
 their nicknames, emails, addresses, phone numbers, and passwords; changing salaries is not possible.
@@ -140,7 +142,7 @@ Note: `evilAlice` is not necessary in order of the attack to work.
 ![Task 3.1 result](imgs/task_3.1.png)
 
 
-### Task 3.2: Modify other people’ salary. 
+#### Task 3.2: Modify other people’ salary. 
 
 To modify the salary of a different employee than the one used for the attack, the payload is very similar:
 
@@ -151,7 +153,7 @@ To modify the salary of a different employee than the one used for the attack, t
 
 ![Task 3.2 result](imgs/task_3.2.png)
 
-### Task 3.3: Modify other people’ password.
+#### Task 3.3: Modify other people’ password.
 
 The last task requires to change the password of the profile modified in the previous task, in order to being able to log in that account.
 
@@ -163,7 +165,7 @@ The information given is that the database stores the hash value of passwords in
 
 Using the same logic of the previous tasks, instead of using `salary`, it is used the column `Password`, and the assigned value is the hash (using SHA1, as specifiee in the lab) of the chosen new password.
 
-## Task 4: Countermeasure — Prepared Statement
+### Task 4: Countermeasure — Prepared Statement
 
 As seen in the tasks, the problem of SQL injection vulnerability is the failure to separate code from data. The difference is lost when the SQL statement is sent to the database, and to solve this problem there is the possibility to use <ins>prepared statements</ins>.
 
@@ -190,7 +192,7 @@ Prepared statements split the process into two steps:
 * Prepare: Only the SQL code structure is sent to the database, using question marks (`?`) as placeholders for the data.
 * Bind: The actual values are sent separately using `bind_param()` and bound strictly as data. In the first argument `"is"`, "`i`" specifies an integer (`$id`) and "`s`" specifies a string (`$pwd`).
 
-### Task
+#### Task
 
 The goal is to modify the SQL query in `unsafe.php`, that is vulnerable, using the prepared statement, in order for the program to be safe from SQLi attacks.
 
@@ -238,10 +240,27 @@ Legitimate:
 
 As shown in the screenshots, attempting an SQL injection with the payload `' or 1=1;#` `alice' -- ` returns no data from the database, because the prepared statement treats the entire input strictly as plain text rather than executable SQL code. Conversely, providing valid credentials (`alice` with the correct password `seedalice`) still successfully retrieves the employee's record, confirming that the vulnerability has been mitigated without breaking normal functionality.
 
-## Results
+### Results
 
 All the tasks of the lab have been completed, the instruction of the Lab were clear and with the information and the examples given (primarily the examples), there hasn't been any particular issues.
 
 This activity clearly showed the danger of SQL injections, not only for the results obtained through these attacks but also for the simplicity of the payloads used to perform SQLi.
 
 The presence of the task 4 was particularly interesting for the possibility to actually secure version of the attacked database, having also a focus on the defence perspective, and not only showcasing the vulnerability from an attacker perspective.
+
+## OWASP Juice Shop Challenges
+
+This section reports the performed SQLi challenges available on OWASP Juice Shop. 
+
+### Database Schema
+
+#### Task: <ins>Exfiltrate the entire DB schema definition via SQL Injection.</ins>
+
+In order to perform this task, a vulnerability had to be found, to do so, the HTTP History on Burp was used to check the packets during a normal usage,
+the vulnerability was located in the search functionality: the application passes the input to the q parameter in the REST API endpoint:
+
+![OWASP challenge 1-1](imgs/Juice1_01.png)
+
+### User Credentials
+
+#### Task: <ins>Retrieve a list of all user credentials via SQL Injection.</ins>
