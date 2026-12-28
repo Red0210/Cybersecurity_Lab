@@ -1,6 +1,6 @@
 # Report SQL Injection
 
-## Web SQL Injection Lab (seedlab)
+## Web SQL Injection Lab [seedlab](https://seedsecuritylabs.org/Labs_20.04/Web/Web_SQL_Injection/)
 SQL Injection (SQLi) is a code injection technique and common weakness in web applications, it exploits vulnerabilities in the interface between web applications and database servers.
 SQLi happens whenever untrusted user input is taken in by a program and directly incorporated into a dynamically generated SQL query that gets executed.
 
@@ -355,3 +355,14 @@ retreiving all user credentials:
 
 Completing the challenge.
 
+### Results
+
+Both challenges were completed.
+
+These two challenges provided clear examples of In-band SQL injection, specifically Union-based attacks.
+
+The different steps of the attack were clearly separated: finding the vulnerability, discovering which DBMS was in use, determining how many columns were returned by the original query and creating the actual payload.
+
+Both challenges derived from the same root cause: user input passed to the `q` parameter is concatenated directly into the backend SQL query, without the use of parameterized queries or input sanitization. This allow attackers to alter the structure and logic of the original query, ultimately enabling arbitrary read access to the database.
+
+The impact of this vulnerability is important: it allowed the exfiltration of the database schema, and then to retrieve the user credentials; all of that without requiring any authentication.
