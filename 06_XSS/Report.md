@@ -46,11 +46,11 @@ Instead of a message, the `cookie` property of `document`, the object representi
  
 ![Task 3-1](imgs/task3.1.png)
  
- When the browser tries to load the image, it automatically sends an `HTTP GET` request containing the cookies to the attacker, who listens on port `5555` using `netcat (ncat -lknv 5555)` to capture them.
+ When the browser tries to load the image, it automatically sends an `HTTP GET` request containing the cookies to the attacker, who listens on port `5555` using `netcat` (`ncat -lknv 5555`) to capture them.
 
- 'netcat' running with the '-l' option becomes a TCP server that listens for a connection on the specified port.
- The '-nv' option is used to have 'ncv give more verbose output. 
- The '-k' option means when a connection is completed, listen for another one.
+ `netcat` running with the `-l` option becomes a TCP server that listens for a connection on the specified port.
+ The `-nv` option is used to have `ncv` give more verbose output. 
+ The `-k` option means when a connection is completed, listen for another one.
 
 ![Task 3-2](imgs/task3.2.png)
 
@@ -109,7 +109,7 @@ Then, using Alice's profile (without any friends), and visiting the profile page
 
 ### Task questions
 1. `var ts="&__elgg_ts="+elgg.security.token.__elgg_ts;` and `var token="&__elgg_token="+elgg.security.token.__elgg_token;` are needed because they obtein the two session variables, respectively `elgg_ts` and `elgg_token`, that are parameters needed in the `GET` request; without them the attack would not work.
-2. The "editor mode", for the field "About me", adds extra HTML code to the
+2. The "editor mode", for the field "About Me", adds extra HTML code to the
 text typed into the field, precisely keeps what is written in a HTML `<p>` element. If only this mode was available, the script would have been treated as text, since is in the `<p>` element and would be shown in the Samy's profile page, and not executed.
 
 ## Task 5: Modifying the Victim’s Profile
@@ -220,7 +220,7 @@ Between the two possible approaches given by the guide, the **DOM Approach** was
 </script>
 ```
 
-This script creates a self-propagating XSS worm that,​ upon opening the profile,︎ clones itself employing DOM APIs (innerHTML). 
+This script creates a self-propagating XSS worm that,​ upon opening the profile,︎ clones itself employing DOM APIs (`innerHTML`). 
 If the current user is not the attacker (Samy), the code asynchronously sends a GET request to add it as a friend and a POST request to overwrite the victim’s “About Me” field with an encoded copy of the worm.⁬ 
 In this way,⁣ the modified profile becomes a new infection vector,﻿ propagating the attack chain to anybody who visits it subsequently.︉
 
@@ -244,9 +244,9 @@ The worm successfully propagated.
 
 This lab activity showed an example of Stored-XSS: the attack didn't required the click on any link, but it's saved in the database of the application, the scripts were saved in fields of the profile page of the user ("Brief Description" / "About Me") and when a user views the affected page, the server returns the script, which the browser runs automatically.⁡
 
-Since the malicious payload is injected and served from Elgg’s legitimate domain (www.seed-server.com), the browser considers it trustworthy and executes it with Elgg’s origin.﻿ This grants the script full access to the DOM,‎ cookies, and session tokens of the victim, bypassing the SOP.
+Since the malicious payload is injected and served from Elgg’s legitimate domain (`www.seed-server.com`), the browser considers it trustworthy and executes it with Elgg’s origin.﻿ This grants the script full access to the DOM,‎ cookies, and session tokens of the victim, bypassing the SOP.
 
-The lab showed another property of XSS: the "two-way": XSS script can both send forged requests (a GET to add a friend and a POST to modify the profile) and read the page's response or data used for reading the tokens `__elgg_ts` and `__elgg_token`.
+The lab showed another property of XSS: the "two-way": XSS script can both send forged requests (a `GET` to add a friend and a `POST` to modify the profile) and read the page's response or data used for reading the tokens `__elgg_ts` and `__elgg_token`.
 
 The fact that this lab was based on a real-life attack (Samy Worm) made the completion of the lab more engaging, giving an example of the severity of XSS. 
 
