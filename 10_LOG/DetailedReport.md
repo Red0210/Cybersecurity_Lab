@@ -19,9 +19,11 @@ The first tool used was Suricata,  firstly the command `suricata-update` was use
 
 By performing this analysis, different files were created, `fast.log` was pivotal for the analysis; `fast.log` is a Suricata text-based log file that records a single, concise line for every alert generated. It is designed to provide a quick and immediate overview of detected security events, without the extensive metadata found in `eve.json`.
 
-In [fast.log](cartella/nome-file.ext), multiple alerts were present, but the majority of them is of the type `SURICATA HTTP Response excessive header repetition` that is background noise related to normal browsing / advertising.
+In [fast.log](files/fast.log), multiple alerts were present, but the majority of them is of the type `SURICATA HTTP Response excessive header repetition` that is background noise related to normal browsing / advertising.
 
-The focus of the analysis was on the 11 remaining: [fast.log](cartella/nome-file.ext).
+To declutter the alert view without losing information, the raw `fast.log` was aggregated with an `awk/uniq -c` pipeline that merges identical signature + direction pairs and reports their occurrence count.
+
+The focus of the analysis was on the 11 remaining: [output 1](files/output_1.txt).
 
 These were divided in three clusters:
 
@@ -53,24 +55,21 @@ Cluster 3: the (POST) indicates data exfiltration.
 
 After unveiling the presence of the attack, the focus shifted on understanding which executable files were downloaded.
 
-To do so, the usage of Zeek was needed, using the command: `zeek-cut -d ts uid id.orig_h id.resp_h method uri status_code < http.log | grep "184.107.174.122"` 5 HTTP transaction were found: OUTPUT4
+To do so, the usage of Zeek was needed, using the command: `zeek-cut -d ts uid id.orig_h id.resp_h method uri status_code < http.log | grep "184.107.174.122"` 5 HTTP transaction were found: [output 2](files/output_2.txt)
 
 These transactions targeted a `/counter/` endpoint with sequential cache-busting parameters (random strings or numbers added to the end of a URL (as a query string) to force the browser, proxies, or CDNs to download a fresh copy of the resource directly from the server, rather than using a cached version, in this case:`rnd=01` to `rnd=05`). Whilst this indicates script activity,‌ it doesn't show the actual executable download.︆ To identify the downloaded payload,⁪ the analysis pivoted to Zeek's `files.log`.
 
-`grep "184.107.174.122" files.log`
-OUTPUT5
+`grep "184.107.174.122" files.log`: [output 3](files/output_3.txt)
 It can be seen that the server delivered files with deceptive .png extensions, trying to evade security, but Zeek classified their type as `application/x-dosexec` (Windows executables) exposing them.
 
 ## Step 3: Identifying the Compromised Workstation
-To provide a complete incident profile, the internal IP address `172.16.1.126` needed to be mapped to a specific machine. Zeek's `dhcp.log` was queried to retrieve host identification details: `zeek-cut -m ts client_addr mac host_name < dhcp.log | grep "172.16.1.126"`
-
+To provide a complete incident profile, the internal IP address `172.16.1.126` needed to be mapped to a specific machine. Zeek's `dhcp.log` was queried to retrieve host identification details, with the command `zeek-cut -m ts client_addr mac host_name < dhcp.log | grep "172.16.1.126"`: [output 4](files/output_4.txt)
  Discovering that the compromised workstation has the `MAC address 00:50:8b:ab:2e:3c` and the `hostname Chevotarevich-PC`
 
 
 ## Step 4: Exfiltration analysis
 
-`grep "90.149.107.130" http.log`
-OUTPUT 7
+`grep "90.149.107.130" http.log`:  [output 5](files/output_5.txt)
 From `http.log` for the `IP 90.149.107.130` (Cluster 3), there is a `POST` with:
 * `Mozilla/4.0`: an old User-Agent  tipycal of malwares to appear as legitimate, in this case it raised the Suricata alert "Fake Browser".
 * Request Body Length: 432 byte the malware is sending data to the server.︆
@@ -79,9 +78,9 @@ From `http.log` for the `IP 90.149.107.130` (Cluster 3), there is a `POST` with:
 In order to discover what data was exflitrated, an attempt was made to decode the body of the HTTP request.
 Using tshark the payload was extracted:
 `tshark -r pcaps/2016-07-07-traffic-analysis-exercise.pcap -Y "ip.dst == 90.149.107.130 && http.request.method == POST" -T fields -e http.file_data -e data.data`
-OUTPUT8
+ [output 6](files/output_6.txt)
 Using CyberChef an attempt to decode it was made:
-![CyberChef](imgs/CyberChef.png)
+![CyberChef 1](imgs/maliciousPayload.png)
 
 The extracted payload was a hexadecimal string. Decoding it (first from hexadecimal, then from Base64, using CyberChef) did not yield readable plaintext: the result was a non-readable binary blob containing ASCII control characters (ENQ, BEL, BS, ACK).
 ⁯
@@ -91,7 +90,7 @@ To avoid detection by network security systems (which read unencrypted HTTP traf
 ## Step 5: Second payload analysis
 
 By doing `grep "185.118.67.195" http.log files.log`
-OUTPUT9
+[output 7](files/output_7.txt)
 It can be seen that the victim requested a resource with a very long name and a dimension of 2.061.391 byte.
 
 It confirms that there was a download of a secondary payload.
@@ -100,7 +99,7 @@ It confirms that there was a download of a secondary payload.
 ## Step 6: Identify the domain name
 
 The `dns.log` file was inspected to determine if `184.107.174.122` had a domain name, with: `grep "184.107.174.122" dns.log`
-
+[output 8](files/output_8.txt)
 This search showed that **bapanivato.abjibapanichhatedi.org** is the domain name.
 
 
@@ -108,7 +107,13 @@ This search showed that **bapanivato.abjibapanichhatedi.org** is the domain name
 
 Of the 6 possible emails, only 2 had a `.zip` file in which the executable could be hidden:
 
-img img
+The first, written in german:
+
+![Email 1](imgs/mal_mail1.png)
+
+The second,
+
+![Email 2](imgs/mal_mail2.png)
 
 To determine which was the one that caused the infection, the two emails were opened in notes, in order to have the text, and then the text corresponding of the `.zip` files was used as input for CyberChef, with `From Base64` and `Unzip`.
 
@@ -125,6 +130,8 @@ In its .zip file there was a script divided in multiple fragments, reunited at t
 * `k77(35, 'hh')`
 * `k77(36, 'atedi')`
 * `k77(38, 'g","')`
+
+![CyberChef 2](imgs/maliciousMail.png)
 
 Concatenating them, the string **bapanivato.abjibapanichhatedi.org** is obtained, that was the domain name of `184.107.174.122`.
 
