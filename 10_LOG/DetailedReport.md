@@ -107,13 +107,15 @@ This search showed that **bapanivato.abjibapanichhatedi.org** is the domain name
 
 Of the 6 possible emails, only 2 had a `.zip` file in which the executable could be hidden:
 
-The first, written in german:
+The first, written in german and addressing ladies and gentlemen , and without any sense of urgency:
 
 ![Email 1](imgs/mal_mail1.png)
 
-The second,
+The second, addressing directly Nick Chevotarevich (dear Nick) warning him of a failed delivery:
 
 ![Email 2](imgs/mal_mail2.png)
+
+As a first consideration , the FedEx mail seems a more probable candidate for being the cause of this attack.
 
 To determine which was the one that caused the infection, the two emails were opened in notes, in order to have the text, and then the text corresponding of the `.zip` files was used as input for CyberChef, with `From Base64` and `Unzip`.
 
