@@ -113,3 +113,15 @@ To verify the successful exploitation of this vulnerability, authentication was 
 
 ![SQL Injection](imgs/benderAccess1.png)
 
+## Results
+
+All three challenges were completed.
+
+The difficulty of the challenges progressively increased: the first was a classic Weak Password Policy vulnerability, while the second and third involved more complex Broken Access Control and Improper Input Validation flaws.
+
+The second challenge introduced the interesting mechanic of gathering information online about the target in order to exploit the Insecure Security Question mechanism.
+
+The third challenge, instead, required a different attack vector: it led to HTTP traffic analysis and the manual crafting of an HTTP request, even though obtaining the necessary authentication token still required SQL Injection on the login endpoint.
+
+Together, these tasks demonstrated multiple exploitation paths within the broader category of Broken Authentication vulnerabilities.​
+
