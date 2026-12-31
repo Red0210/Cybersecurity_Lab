@@ -129,7 +129,7 @@ After performing this operation for both emails, the malicious one was identifie
 
 **2016-07-05-1352-UTC.eml**
 
-In its `.zip` file there was a script divided in multiple fragments, reunited at the end; the proof was found by looking at the fragments enumerated from 30 to 37:
+In its `.zip` file there was a [script](files/maliciousScript.txt) divided in multiple fragments, reunited at the end; the proof was found by looking at the fragments enumerated from 30 to 37:
 * `k77(30, 'bapa')`
 * `k77(31, 'nivato')`
 * `k77(32, '.a')`
