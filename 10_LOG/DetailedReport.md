@@ -13,7 +13,7 @@ Tools used:
 * Tshark
 * CyberChef
 
-## Step 1
+## Step 1: alert analysis
 
 The first tool used was Suricata,  firstly the command `suricata-update` was used to obtain the standard Suricata rules, then  with `suricata -r /pcaps/2016-07-07-traffic-analysis-exercise.pcap -l /out/incident-investigation` the offline analysis of the PCAP file was done.
 
