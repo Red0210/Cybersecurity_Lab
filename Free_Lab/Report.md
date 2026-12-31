@@ -111,7 +111,7 @@ Returning on OWASP Juice Shop, the success banner for this challenge was display
 
 To verify the successful exploitation of this vulnerability, authentication was attempted using the newly set password, resulting in a successful login.
 
-![SQL Injection](imgs/benderAccess1.png)
+![Access with new password](imgs/benderAccess2.png)
 
 ## Results
 
