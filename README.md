@@ -1,4 +1,4 @@
-# Reports for the Cybersecurity Lab exam
+# Cybersecurity Lab Reports
 
 Student: Federico Castelli
 
