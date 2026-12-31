@@ -1,0 +1,1 @@
+1467763925.622722       Cgls2J1H1Te0PONaX3      172.16.1.126    62064   172.16.1.1      53      udp     45880   0.051083        bapanivato.abjibapanichhatedi.org      1       C_INTERNET      1       A       0       NOERROR F       F       T       T       0       184.107.174.122 18051.000000    F       0       query
