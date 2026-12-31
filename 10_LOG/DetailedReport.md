@@ -51,24 +51,22 @@ Cluster 2: second stage of the attack, (Checkin) indicates that the malware,⁮ 
 
 Cluster 3: the (POST) indicates data exfiltration.
 
-### Infection Timeline
-
-The first malicious network activity was observed at **2016-07-06 00:12:05 UTC**, corresponding to the initial DNS resolution and HTTP requests to the Nemucod distribution server (Cluster 1). This timestamp represents the moment the JavaScript payload from the phishing email was executed on the victim machine.
-
 ## Step 2: Downloaded files
 
 After unveiling the presence of the attack, the focus shifted to understanding which executable files were downloaded.
 
-To do so, the usage of Zeek was needed, using the command: `zeek-cut -d ts uid id.orig_h id.resp_h method uri status_code < http.log | grep "184.107.174.122"` 5 HTTP transaction were found: [output 2](files/output_2.txt)
+To do so, the usage of Zeek was needed, using the command: `zeek-cut -d ts uid id.orig_h id.resp_h method uri status_code < http.log | grep "184.107.174.122"` 5 HTTP transaction were found: [output 2](files/output_2.txt).
 
 These transactions targeted a `/counter/` endpoint with sequential cache-busting parameters (random strings or numbers added to the end of a URL (as a query string) to force the browser, proxies, or CDNs to download a fresh copy of the resource directly from the server, rather than using a cached version, in this case:`rnd=01` to `rnd=05`). Whilst this indicates script activity,‌ it doesn't show the actual executable download.︆ To identify the downloaded payload,⁪ the analysis pivoted to Zeek's `files.log`.
 
-`grep "184.107.174.122" files.log`: [output 3](files/output_3.txt)
+`grep "184.107.174.122" files.log`: [output 3](files/output_3.txt).
+
 It can be seen that the server delivered files with deceptive .png extensions, trying to evade security, but Zeek classified their type as `application/x-dosexec` (Windows executables) + one `text/x-php`, exposing them.
 
 ## Step 3: Identifying the Compromised Workstation
-To provide a complete incident profile, the internal IP address `172.16.1.126` needed to be mapped to a specific machine. Zeek's `dhcp.log` was queried to retrieve host identification details, with the command `zeek-cut -m ts client_addr mac host_name < dhcp.log | grep "172.16.1.126"`: [output 4](files/output_4.txt)
- Discovering that the compromised workstation has the `MAC address 00:50:8b:ab:2e:3c` and the `hostname Chevotarevich-PC`
+To provide a complete incident profile, the internal IP address `172.16.1.126` needed to be mapped to a specific machine. Zeek's `dhcp.log` was queried to retrieve host identification details, with the command `zeek-cut -m ts client_addr mac host_name < dhcp.log | grep "172.16.1.126"`: [output 4](files/output_4.txt).
+
+Discovering that the compromised workstation has the `MAC address 00:50:8b:ab:2e:3c` and the `hostname Chevotarevich-PC`.
 
 
 ## Step 4: Exfiltration analysis
@@ -82,8 +80,10 @@ From `http.log` for the `IP 90.149.107.130` (Cluster 3), there is a `POST` with:
 In order to discover what data was exfiltrated, an attempt was made to decode the body of the HTTP request.
 Using tshark the payload was extracted:
 `tshark -r pcaps/2016-07-07-traffic-analysis-exercise.pcap -Y "ip.dst == 90.149.107.130 && http.request.method == POST" -T fields -e http.file_data -e data.data`
- [output 6](files/output_6.txt)
+ [output 6](files/output_6.txt).
+ 
 Using CyberChef an attempt to decode it was made:
+
 ![CyberChef 1](imgs/maliciousPayload.png)
 
 The extracted payload was a hexadecimal string. Decoding it (first from hexadecimal, then from Base64, using CyberChef) did not yield readable plaintext: the result was a non-readable binary blob containing ASCII control characters (ENQ, BEL, BS, ACK).
@@ -94,7 +94,8 @@ To avoid detection by network security systems (which read unencrypted HTTP traf
 ## Step 5: Second payload analysis
 
 By doing `grep "185.118.67.195" http.log files.log`
-[output 7](files/output_7.txt)
+[output 7](files/output_7.txt).
+
 It can be seen that the victim requested a resource with a very long name and a dimension of 2.061.391 byte.
 
 It confirms that there was a download of a secondary payload.
@@ -103,7 +104,8 @@ It confirms that there was a download of a secondary payload.
 ## Step 6: Identify the domain name
 
 The `dns.log` file was inspected to determine if `184.107.174.122` had a domain name, with: `grep "184.107.174.122" dns.log`
-[output 8](files/output_8.txt)
+[output 8](files/output_8.txt).
+
 This search showed that **bapanivato.abjibapanichhatedi.org** is the domain name.
 
 
@@ -115,7 +117,7 @@ The first, written in german and addressing ladies and gentlemen , and without a
 
 ![Email 1](imgs/mal_mail1.png)
 
-The second, addressing directly Nick Chevotarevich (dear Nick) warning him of a failed delivery:
+The second, addressing directly Nick Chevotarevich (Dear NICK) warning him of a failed delivery:
 
 ![Email 2](imgs/mal_mail2.png)
 
@@ -127,7 +129,7 @@ After performing this operation for both emails, the malicious one was identifie
 
 **2016-07-05-1352-UTC.eml**
 
-In its .zip file there was a script divided in multiple fragments, reunited at the end; the proof was found by looking at the fragments enumerated from 30 to 37:
+In its `.zip` file there was a script divided in multiple fragments, reunited at the end; the proof was found by looking at the fragments enumerated from 30 to 37:
 * `k77(30, 'bapa')`
 * `k77(31, 'nivato')`
 * `k77(32, '.a')`
